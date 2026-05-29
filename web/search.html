@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookStore - Search Books</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #000;
+            color: #fff;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 30px;
+            min-height: calc(100vh - 40px);
+        }
+
+        /* Filter Sidebar */
+        .filters-sidebar {
+            width: 300px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 12px;
+            padding: 25px;
+            height: fit-content;
+            border: 1px solid #333;
+            box-shadow: 0 8px 32px rgba(255, 0, 0, 0.1);
+        }
+
+        .filters-title {
+            color: #ff0000;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .filter-group {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+
+        .filter-group:last-child {
+            border-bottom: none;
+        }
+
+        .filter-label {
+            color: #fff;
+            font-weight: bold;
+            margin-bottom: 12px;
+            display: block;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-select, .filter-input {
+            width: 100%;
+            padding: 12px;
+            background: #000;
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus, .filter-input:focus {
+            border-color: #ff0000;
+            outline: none;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        .filter-select option {
+            background: #000;
+            color: #fff;
+        }
+
+        .price-range {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .price-input {
+            flex: 1;
+        }
+
+        .apply-filters {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 20px;
+        }
+
+        .apply-filters:hover {
+            background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.4);
+        }
+
+        /* Products Area */
+        .products-area {
+            flex: 1;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid #333;
+        }
+
+        .products-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #333;
+        }
+
+        .results-count {
+            font-size: 18px;
+            color: #fff;
+        }
+
+        .sort-select {
+            padding: 10px 15px;
+            background: #000;
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sort-select:focus {
+            border-color: #ff0000;
+            outline: none;
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: #000;
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .product-card:hover::before {
+            left: 100%;
+        }
+
+        .product-card:hover {
+            border-color: #ff0000;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 0, 0, 0.2);
+        }
+
+        .book-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #333 0%, #555 100%);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .book-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .book-author {
+            color: #ccc;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .book-category {
+            color: #ff0000;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .book-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff0000;
+            margin-bottom: 15px;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 2px solid #ff0000;
+            border-radius: 8px;
+            color: #ff0000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .add-to-cart:hover {
+            background: #ff0000;
+            color: #fff;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #333;
+        }
+
+        .page-btn {
+            padding: 12px 18px;
+            background: #000;
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .page-btn:hover {
+            border-color: #ff0000;
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        .page-btn.active {
+            background: #ff0000;
+            border-color: #ff0000;
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        .page-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .page-btn.disabled:hover {
+            border-color: #333;
+            background: #000;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .search-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .filters-sidebar {
+                width: 100%;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+            }
+
+            .products-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body onload="lordData();">
+    <div class="container">
+        <div class="search-container">
+            <!-- Filters Sidebar -->
+            <div class="filters-sidebar">
+                <h2 class="filters-title">Filters</h2>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Category</label>
+                    <select class="filter-select" id="category">
+                        <option value="">All Categories</option>
+                        <option value="fiction">Fiction</option>
+                        <option value="non-fiction">Non-Fiction</option>
+                        <option value="mystery">Mystery & Thriller</option>
+                        <option value="romance">Romance</option>
+                        <option value="sci-fi">Science Fiction</option>
+                        <option value="fantasy">Fantasy</option>
+                        <option value="biography">Biography</option>
+                        <option value="history">History</option>
+                        <option value="self-help">Self Help</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Type</label>
+                    <select class="filter-select" id="type">
+                        <option value="">All Types</option>
+                        <option value="hardcover">Hardcover</option>
+                        <option value="paperback">Paperback</option>
+                        <option value="ebook">E-book</option>
+                        <option value="audiobook">Audiobook</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Author</label>
+                    <input type="text" class="filter-input" id="author" placeholder="Search by author name...">
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Price Range</label>
+                    <div class="price-range">
+                        <input type="number" class="filter-input price-input" id="minPrice" placeholder="Min" min="0">
+                        <span style="color: #fff;">-</span>
+                        <input type="number" class="filter-input price-input" id="maxPrice" placeholder="Max" min="0">
+                    </div>
+                </div>
+
+                <button class="apply-filters" onclick="applyFilters()">Apply Filters</button>
+            </div>
+
+            <!-- Products Area -->
+            <div class="products-area">
+                <div class="products-header">
+                    <div class="results-count">Showing 24 of 1,247 books</div>
+                    <select class="sort-select">
+                        <option value="relevance">Sort by Relevance</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="newest">Newest First</option>
+                        <option value="rating">Customer Rating</option>
+                        <option value="title">Title A-Z</option>
+                    </select>
+                </div>
+
+                <div class="products-grid">
+                    <!-- Sample Product -->
+                    <div class="product-card">
+                        <div class="book-image">Book Cover</div>
+                        <div class="book-category">Fiction</div>
+                        <div class="book-title">The Midnight Library</div>
+                        <div class="book-author">by Matt Haig</div>
+                        <div class="book-price">$24.99</div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button class="page-btn disabled" onclick="changePage('prev')">&laquo; Previous</button>
+                    <button class="page-btn active" onclick="changePage(1)">1</button>
+                    <button class="page-btn" onclick="changePage(2)">2</button>
+                    <button class="page-btn" onclick="changePage(3)">3</button>
+                    <button class="page-btn" onclick="changePage('next')">Next &raquo;</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let totalPages = 3;
+
+        function applyFilters() {
+            const category = document.getElementById('category').value;
+            const type = document.getElementById('type').value;
+            const author = document.getElementById('author').value;
+            const minPrice = document.getElementById('minPrice').value;
+            const maxPrice = document.getElementById('maxPrice').value;
+
+            // Here you would typically send these filter values to your backend
+            console.log('Applying filters:', {
+                category,
+                type,
+                author,
+                minPrice,
+                maxPrice
+            });
+
+            // Show loading animation or update results
+            alert('Filters applied! In a real application, this would update the product list.');
+        }
+
+        function changePage(page) {
+            const pageButtons = document.querySelectorAll('.page-btn');
+            
+            if (page === 'prev') {
+                if (currentPage > 1) {
+                    currentPage--;
+                } else {
+                    return;
+                }
+            } else if (page === 'next') {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                } else {
+                    return;
+                }
+            } else {
+                currentPage = page;
+            }
+
+            // Update active page styling
+            pageButtons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent == currentPage) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Update prev/next button states
+            const prevBtn = pageButtons[0];
+            const nextBtn = pageButtons[pageButtons.length - 1];
+            
+            if (currentPage <= 1) {
+                prevBtn.classList.add('disabled');
+            } else {
+                prevBtn.classList.remove('disabled');
+            }
+
+            if (currentPage >= totalPages) {
+                nextBtn.classList.add('disabled');
+            } else {
+                nextBtn.classList.remove('disabled');
+            }
+
+            console.log('Current page:', currentPage);
+            
+            // Here you would typically load the new page content
+            // For demo purposes, we'll just scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click effects to product cards
+            const productCards = document.querySelectorAll('.product-card');
+            productCards.forEach(card => {
+                card.addEventListener('click', function(e) {
+                    if (!e.target.classList.contains('add-to-cart')) {
+                        console.log('Product clicked:', card.querySelector('.book-title').textContent);
+                    }
+                });
+            });
+
+            // Add to cart functionality
+            const addToCartButtons = document.querySelectorAll('.add-to-cart');
+            addToCartButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const bookTitle = button.closest('.product-card').querySelector('.book-title').textContent;
+                    button.textContent = 'Added!';
+                    button.style.background = '#ff0000';
+                    button.style.color = '#fff';
+                    
+                    setTimeout(() => {
+                        button.textContent = 'Add to Cart';
+                        button.style.background = 'transparent';
+                        button.style.color = '#ff0000';
+                    }, 1500);
+                    
+                    console.log('Added to cart:', bookTitle);
+                });
+            });
+        });
+    </script>
+    <script src="assets/js/search.js"></script>
+</body>
+</html>

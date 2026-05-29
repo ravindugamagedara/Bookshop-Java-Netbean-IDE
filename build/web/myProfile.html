@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>User Dashboard | BookShop</title>
+        <link rel="icon" href="Res/icon.webp" />
+       
+        
+         <!-- Bootstrap CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+        <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+        <style>
+            body {
+                background-color: #ffffff;
+            }
+
+            .sidebar {
+                background-color: #000000;
+                min-height: 100vh;
+            }
+
+            .sidebar a {
+                color: #ffffff;
+                padding: 15px;
+                display: block;
+                text-decoration: none;
+                transition: background 0.3s;
+            }
+
+            .sidebar a:hover,
+            .sidebar a.active {
+                background-color: #dc3545;
+                color: #ffffff;
+            }
+
+            .dashboard-header {
+                background: linear-gradient(135deg, #dc3545 0%, #000000 100%);
+                padding: 25px 15px;
+                text-align: center;
+                font-weight: bold;
+                color: #ffffff;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .dashboard-header::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 0%, transparent 70%);
+                pointer-events: none;
+            }
+
+            .avatar-container {
+                position: relative;
+                display: inline-block;
+            }
+
+            .avatar-container::before {
+                content: '';
+                position: absolute;
+                top: -5px;
+                left: -5px;
+                right: -5px;
+                bottom: -5px;
+                background: linear-gradient(45deg, #ffffff, #dc3545, #ffffff);
+                border-radius: 50%;
+                z-index: 0;
+            }
+
+            .avatar-container img {
+                position: relative;
+                z-index: 1;
+                box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+                transition: transform 0.3s ease;
+            }
+
+            .avatar-container:hover img {
+                transform: scale(1.05);
+            }
+
+            .welcome-text {
+                font-size: 1.1rem;
+                font-weight: 600;
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+                margin-bottom: 5px;
+            }
+
+            .member-text {
+                font-size: 0.85rem;
+                color: rgba(255,255,255,0.85);
+                font-weight: 300;
+                letter-spacing: 0.5px;
+            }
+
+            .tab-content {
+                padding: 30px;
+                background-color: #fff;
+                border-radius: 10px;
+                min-height: 400px;
+            }
+
+.footer {
+      background-color: #000000;
+      color: #ffffff;
+    }
+
+    .footer a {
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    .scroll-to-top {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      padding: 10px 14px;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .scroll-to-top:hover {
+      background-color: #b02a37;
+    }
+
+            .form-control,
+            .btn {
+                border-radius: 8px;
+            }
+
+            .card img {
+                height: 200px;
+                object-fit: cover;
+            }
+        </style>
+    </head>
+    <body onload="lordAllData(); lordProductData();">
+
+        <div class="container-fluid">
+            <div class="row">
+                <!-- SIDEBAR -->
+                <div class="col-md-3 sidebar p-0">
+                    <div class="dashboard-header">
+                        <div class="d-flex flex-column align-items-center">
+                            <div class="avatar-container mb-3">
+                                <img src="assets/img/icon/myprofile.png" class="rounded-circle" width="90" height="90" alt="User Avatar">
+                            </div>
+                            <div class="welcome-text" id="username">Welcome John Doe</div>
+                            <div class="member-text" id="since">Member since January 2023</div>
+                        </div>
+                        <input type="number" id="uId" style="display:none;">
+                    </div>
+                    <div class="nav flex-column nav-pills" id="dashboard-tab" role="tablist" aria-orientation="vertical">
+                        <a class="nav-link active" id="v-pills-details-tab" data-bs-toggle="pill" href="#v-pills-details" role="tab">👤 My Details</a>
+                        <a class="nav-link" id="v-pills-add-tab" data-bs-toggle="pill" href="#v-pills-add" role="tab">➕ Add Product</a>
+                        <a class="nav-link" id="v-pills-manage-tab" data-bs-toggle="pill" href="#v-pills-manage" role="tab">🛠 Manage Products</a>
+                        <a class="nav-link" onclick="signOut();" role="tab">🚪 Logout</a>
+                    </div>
+                </div>
+
+                <!-- MAIN CONTENT -->
+                <div class="col-md-9">
+                    <div class="tab-content mt-4" id="dashboard-tabContent">
+
+
+                        <!-- My Details -->
+                        <div class="tab-pane fade show active" id="v-pills-details" role="tabpanel">
+                            <h4>👤 My Details</h4>
+
+
+                            <form class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="firstName" >
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="lastName" > 
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email" disabled>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <label class="form-label">Address Line 1</label>
+                                    <input id="lineone" type="text" class="form-control" placeholder="123 Street, Apartment">
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">Address Line 2</label>
+                                    <input id="linetwo" type="text" class="form-control" placeholder="123 Street, Apartment">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">City</label>
+                                    <select class="form-select" id="citySelect">
+                                        <option value="0">Select</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Postal Code</label>
+                                    <input type="text" class="form-control" placeholder="10000" id="postalCode">
+                                </div>
+                             
+                                <hr class="my-3">
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Current Password</label>
+                                    <input type="password" class="form-control" id="currentPassword" disabled>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">New Password</label>
+                                    <input type="password" class="form-control" id="newPassword">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Confirm Password</label>
+                                    <input type="password" class="form-control" id="confirmPassword">
+                                </div>
+
+                                <div class="col-12">
+                                    <button class="btn btn-warning" onclick="saveChanges();">Update Profile</button>
+                                </div>
+                            </form>
+                        </div>
+
+
+                        <!-- Add Product -->
+                        <div class="tab-pane fade" id="v-pills-add" role="tabpanel">
+                            <div id="addProdWarn" style="color: green; font-weight: bold;"></div>
+                            <br>  
+                            <h4>➕ Add New Product</h4>
+                            <p class="text-danger" id="message"></p>
+                            <form class="row g-3">
+                                <div class="col-md-12">
+                                    <label class="form-label">Book Name</label>
+                                    <input type="text" class="form-control" id="productName">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Author</label>
+                                    <input type="text" class="form-control" id="author">
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label class="form-label">Category</label>
+                                    <select class="form-select" id="categorySelect">
+                                        <option value="0">Select</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Price</label>
+                                    <input type="number" class="form-control" id="price">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Quantity</label>
+                                    <input type="number" class="form-control" id="qty">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Type</label>
+                                    <select class="form-select" id="typeSelect">
+                                        <option value="0">Select</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Condition</label>
+                                    <select class="form-select" id="conditionSelect">
+                                        <option value="0">Select</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Image 1</label>
+                                    <input type="file" class="form-control" accept="image/* " id="img1">
+                                </div>
+                           
+                                <div class="col-12">
+                                    <label class="form-label">Description</label>
+                                    <textarea class="form-control" rows="3" id="description"></textarea>
+                                </div>
+                                <br>
+                                <div class="col-12">
+                                    <button class="btn btn-success" type="button" onclick="addProduct();">Submit Product</button>
+                                </div>
+                            </form>
+                        </div>
+
+
+                        <!-- Manage Products -->
+                        <div class="tab-pane fade" id="v-pills-manage" role="tabpanel">
+                            <h4>🛠 Manage Products</h4>
+                            <div id="notManageProductDiv" style="color: green; font-weight: bold;"></div>
+                            <table class="table table-striped table-bordered">
+                                <thead class="table-warning">
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Price</th>
+                                        <th>Qty</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productRow">
+
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <p class = "text-danger" id="message"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+  
+  <!-- Footer Start -->
+   <footer class="footer pt-5 pb-4">
+    <div class="container">
+      <div class="row">
+
+        <!-- Support -->
+        <div class="col-md-3 col-sm-6 mb-4">
+          <h5 class="mb-3">Support</h5>
+          <p><i class="bi bi-envelope me-2"></i>support@bookshop.lk</p>
+          <p><i class="bi bi-telephone me-2">+94 76 432 6733</i></p>
+        </div>
+
+        <!-- Account -->
+        <div class="col-md-2 col-sm-6 mb-4">
+          <h5 class="mb-3">Account</h5>
+          <ul class="list-unstyled">
+            <li><a href="#">My Account</a></li>
+            <li><a href="#">Login / Register</a></li>
+            <li><a href="#">Cart</a></li>
+            <li><a href="#">Wishlist</a></li>
+            <li><a href="#">Shop</a></li>
+          </ul>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="col-md-2 col-sm-6 mb-4">
+          <h5 class="mb-3">Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms Of Use</a></li>
+            <li><a href="#">FAQ</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- App Download -->
+        <div class="col-md-3 col-sm-6 mb-4">
+          <h5 class="mb-3">Download App</h5>
+          <a href="#"><img src="https://upload.wikimedia.org/wikipedia/commons/6/67/App_Store_%28iOS%29.svg" style="height: 40px;" alt="App Store"></a><br><br>
+          <a href="#"><img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" style="height: 40px;" alt="Google Play"></a>
+        </div>
+
+        <!-- Social Icons -->
+            <div class="col-md-2 col-sm-12 mb-4">
+          <h5 class="mb-3">Follow Us</h5>
+          <div class="social-icons">
+            <a href="#"><i class="bi bi-facebook"></i></a>
+            <a href="#"><i class="bi bi-instagram"></i></a>
+            <a href="#"><i class="bi bi-twitter-x"></i></a>
+            <a href="#"><i class="bi bi-linkedin"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Bottom -->
+      <div class="footer-bottom d-flex justify-content-between align-items-center flex-wrap">
+        <p class="mb-0">&copy; 2025 <strong>BookShop</strong>. All rights reserved.</p>
+        <div class="d-flex align-items-center">
+          <span class="me-2">Accept For</span>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/0/04/Mastercard-logo.png" alt="MasterCard" style="height: 20px; margin-right: 10px;">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/4/41/Visa_Logo.png" alt="Visa" style="height: 20px;">
+        </div>
+      </div>
+    </div>
+  </footer>
+  <!-- Footer End -->
+
+
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="assets/js/myProfile.js"></script>
+        <script src="assets/js/signOut.js"></script>
+        <script src="assets/js/product-listing.js"></script>
+        
+    </body>
+</html>
